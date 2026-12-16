@@ -1,0 +1,34 @@
+# 15-day development plan
+
+One tested, meaningful development increment per day. Do not implement future milestones early.
+
+| Day | Milestone |
+| --- | --- |
+| 1 | Project scope, structure and reproducible Python setup |
+| 2 | Synthetic retail dataset generator, including known injected anomalies |
+| 3 | CSV ingestion and data schema validation |
+| 4 | Data quality checks and SQLite storage |
+| 5 | SQL/Pandas daily KPI aggregation (revenue, orders, average order value) |
+| 6 | Rolling historical baseline with no future-data leakage |
+| 7 | Statistical anomaly detection and unit tests |
+| 8 | Severity classification and threshold configuration |
+| 9 | Region and product-category contribution analysis |
+| 10 | Evidence-grounded explanation generation, offline first |
+| 11 | Optional LLM integration with safe fallback and structured output |
+| 12 | Streamlit dashboard and trend charts |
+| 13 | Alert generation and deduplication; local dry-run by default |
+| 14 | End-to-end monitoring runner, scheduling example and integration tests |
+| 15 | Documentation, demo, final QA, and release |
+
+## Progress log
+
+- Day 1: Defined project scope and initialized the Python package and Git ignore rules. No anomaly logic yet.
+
+## Daily acceptance rules
+
+- Complete only the next unfinished milestone.
+- Add or update tests and run them where practical.
+- Update this progress log with the actual work, test results, and limitations.
+- Commit only meaningful source changes. Never backdate commits or create empty contribution commits.
+- Push to the designated repository only after verifying the remote and authorization.
+- Never include secret keys, customer information or machine-specific credentials.
