@@ -24,6 +24,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 1: Defined project scope and initialized the Python package and Git ignore rules. No anomaly logic yet.
 
+- Day 2 (2026-12-17): Added seeded retail order generator, separate anomaly ground truth and CSV CLI. Default run produced 8,130 orders; five unittest cases passed (reproducibility, integrity, injected events, CSV output, minimum range). Assumes one category per order and integer INR prices; simulated events are not exhaustive anomaly labels. Ingestion and detection remain unimplemented.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.
