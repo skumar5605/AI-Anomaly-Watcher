@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 2 of 15: reproducible synthetic sales generator and tests. Monitoring, anomaly detection, alerts and UI are not implemented yet.
+Day 3 of 15: synthetic sales generator and strict CSV ingestion. Monitoring, anomaly detection, alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -34,6 +34,15 @@ python -m unittest discover -s tests -v
 ```
 
 The default seed produces 8,130 fictional single-category orders over 90 days, four regions and three categories. Prices and revenue are integer INR. A West order drop (2026-02-10) and North order spike (2026-02-25) are recorded separately in anomaly_truth.csv; use this file for evaluation only, never as detector input. Generated CSVs are ignored by Git. This is simulated data, not evidence of real business performance.
+
+### Load sales
+
+```python
+from kpi_watcher.ingestion import load_sales
+sales = load_sales('data/raw/sales.csv')
+```
+
+The loader rejects malformed files rather than silently dropping rows. It requires the seven sales columns, ISO dates, nonblank fields and integer INR amounts. Duplicate checks and revenue reconciliation are deferred to Day 4.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 

@@ -26,6 +26,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 2 (2026-12-17): Added seeded retail order generator, separate anomaly ground truth and CSV CLI. Default run produced 8,130 orders; five unittest cases passed (reproducibility, integrity, injected events, CSV output, minimum range). Assumes one category per order and integer INR prices; simulated events are not exhaustive anomaly labels. Ingestion and detection remain unimplemented.
 
+- Day 3 (2026-12-18): Added strict CSV ingestion with typed Sale records, exact seven-column schema, ISO dates, integer amounts and row-specific errors. Four new unittest cases passed locally using a standalone module import; full repository suite not rerun. Duplicate detection, revenue reconciliation and SQLite storage remain for Day 4.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.
