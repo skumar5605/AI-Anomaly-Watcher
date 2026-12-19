@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 3 of 15: synthetic sales generator and strict CSV ingestion. Monitoring, anomaly detection, alerts and UI are not implemented yet.
+Day 4 of 15: synthetic sales generator, strict CSV ingestion and SQLite storage. Monitoring, anomaly detection, alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -42,7 +42,16 @@ from kpi_watcher.ingestion import load_sales
 sales = load_sales('data/raw/sales.csv')
 ```
 
-The loader rejects malformed files rather than silently dropping rows. It requires the seven sales columns, ISO dates, nonblank fields and integer INR amounts. Duplicate checks and revenue reconciliation are deferred to Day 4.
+The loader rejects malformed files rather than silently dropping rows. It requires the seven sales columns, ISO dates, nonblank fields and integer INR amounts. 
+
+### Store validated sales
+
+```python
+from kpi_watcher.storage import store_sales
+inserted = store_sales('sales.db', sales)
+```
+
+Storage rejects duplicate IDs within a batch and inconsistent revenue. Identical previously stored orders are skipped; conflicting IDs roll back the whole batch. The database is local and ignored by Git. Use a single order ID namespace.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 

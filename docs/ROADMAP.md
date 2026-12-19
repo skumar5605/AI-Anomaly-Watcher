@@ -28,6 +28,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 3 (2026-12-18): Added strict CSV ingestion with typed Sale records, exact seven-column schema, ISO dates, integer amounts and row-specific errors. Four new unittest cases passed locally using a standalone module import; full repository suite not rerun. Duplicate detection, revenue reconciliation and SQLite storage remain for Day 4.
 
+- Day 4 (2026-12-19): Added SQLite storage with duplicate-ID and revenue checks, atomic batches, identical replay handling and conflict rejection. Five storage unit tests passed locally against the reproduced Sale dataclass; full repository suite and CSV-to-database integration were not run. Storage assumes typed records from ingestion, one category per order, and a single order ID namespace. KPI aggregation remains for Day 5.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.
