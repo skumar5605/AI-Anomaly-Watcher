@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 5 of 15: synthetic sales generator, strict CSV ingestion, SQLite storage and daily KPI aggregation. Monitoring, anomaly detection, alerts and UI are not implemented yet.
+Day 6 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation and historical baselines. Monitoring, anomaly detection, alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -65,6 +65,20 @@ print(daily.tail())
 SQL aggregates validated orders into a Pandas DataFrame with date, revenue (integer INR), orders (one row per order), and average order value (revenue / order count, unrounded). Optional region filtering uses an exact region label. Dates without records are omitted rather than assumed to be zero-sales days.
 
 For the default fictional dataset, the complete CSV-to-SQLite-to-KPI workflow produces 90 daily observations, 8,130 orders, total revenue of INR 32,569,973, and overall average order value of INR 4,006.15 (total revenue divided by total orders). These figures are simulated, not real sales.
+
+### Build historical baselines
+
+```python
+from kpi_watcher.baseline import rolling_baseline
+
+baseline = rolling_baseline(daily, window_days=28, min_history=14)
+west_baseline = rolling_baseline(west)
+print(west_baseline.tail())
+```
+
+For each observed date, the baseline uses only records from the preceding 28 calendar days, excluding the date being evaluated. It adds the count of historical observations and the rolling mean and sample standard deviation for each KPI. A minimum of 14 observed days is required; otherwise the corresponding baseline statistics are missing (NaN). Missing dates are not filled with zeros. Apply the function to the overall series or separately to each region.
+
+In the synthetic demo, West recorded 3 orders on 2026-02-10 versus a prior mean of 23.04, and North recorded 80 orders on 2026-02-25 versus a prior mean of 22.61. This is baseline evidence only, not a classification. The simple rolling history does not yet adjust for weekday seasonality or remove prior anomalous observations; detection will follow in Day 7.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 

@@ -32,6 +32,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 5 (2026-12-21; completed after the original Dec 20 target): Added read-only SQL daily revenue, order count and unrounded average order value aggregation with an optional region filter, typed Pandas output and declared Pandas dependency. All 19 repository unittest cases passed, including five new KPI tests and the complete synthetic CSV-to-SQLite-to-KPI integration. Verified 90 dates, 8,130 orders, INR 32,569,973 total revenue and both injected regional counts. Missing dates are omitted rather than interpreted as zero; one stored row represents one order. Rolling baselines remain for Day 6.
 
+- Day 6 (2026-12-21; requested manually): Added trailing calendar-window KPI baselines, excluding the evaluation date and all future values. Defaults: 28 calendar days, at least 14 observed days, sample standard deviation. All 26 repository tests passed (seven new baseline tests, including integration with synthetic CSV/SQLite and leakage regression). West's injected 3-order day had a prior mean of 23.04; North's 80-order day had a prior mean of 22.61. Missing dates are not treated as zero. Weekday seasonality and historical anomaly contamination are not yet adjusted; no anomalies are classified until Day 7.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.
