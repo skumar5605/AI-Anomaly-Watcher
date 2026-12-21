@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 4 of 15: synthetic sales generator, strict CSV ingestion and SQLite storage. Monitoring, anomaly detection, alerts and UI are not implemented yet.
+Day 5 of 15: synthetic sales generator, strict CSV ingestion, SQLite storage and daily KPI aggregation. Monitoring, anomaly detection, alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -52,6 +52,19 @@ inserted = store_sales('sales.db', sales)
 ```
 
 Storage rejects duplicate IDs within a batch and inconsistent revenue. Identical previously stored orders are skipped; conflicting IDs roll back the whole batch. The database is local and ignored by Git. Use a single order ID namespace.
+
+### Calculate daily KPIs
+
+```python
+from kpi_watcher.kpis import daily_kpis
+daily = daily_kpis('sales.db')
+west = daily_kpis('sales.db', region='West')
+print(daily.tail())
+```
+
+SQL aggregates validated orders into a Pandas DataFrame with date, revenue (integer INR), orders (one row per order), and average order value (revenue / order count, unrounded). Optional region filtering uses an exact region label. Dates without records are omitted rather than assumed to be zero-sales days.
+
+For the default fictional dataset, the complete CSV-to-SQLite-to-KPI workflow produces 90 daily observations, 8,130 orders, total revenue of INR 32,569,973, and overall average order value of INR 4,006.15 (total revenue divided by total orders). These figures are simulated, not real sales.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 

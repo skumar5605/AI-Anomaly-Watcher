@@ -30,6 +30,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 4 (2026-12-19): Added SQLite storage with duplicate-ID and revenue checks, atomic batches, identical replay handling and conflict rejection. Five storage unit tests passed locally against the reproduced Sale dataclass; full repository suite and CSV-to-database integration were not run. Storage assumes typed records from ingestion, one category per order, and a single order ID namespace. KPI aggregation remains for Day 5.
 
+- Day 5 (2026-12-21; completed after the original Dec 20 target): Added read-only SQL daily revenue, order count and unrounded average order value aggregation with an optional region filter, typed Pandas output and declared Pandas dependency. All 19 repository unittest cases passed, including five new KPI tests and the complete synthetic CSV-to-SQLite-to-KPI integration. Verified 90 dates, 8,130 orders, INR 32,569,973 total revenue and both injected regional counts. Missing dates are omitted rather than interpreted as zero; one stored row represents one order. Rolling baselines remain for Day 6.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.

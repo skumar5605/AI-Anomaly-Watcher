@@ -7,7 +7,7 @@ name = "ai-anomaly-watcher"
 version = "0.1.0"
 description = "Business KPI anomaly monitoring agent"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["pandas>=2.2,<3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
