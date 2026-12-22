@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 6 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation and historical baselines. Monitoring, anomaly detection, alerts and UI are not implemented yet.
+Day 7 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. New detector tests are not yet executed. Alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -78,7 +78,17 @@ print(west_baseline.tail())
 
 For each observed date, the baseline uses only records from the preceding 28 calendar days, excluding the date being evaluated. It adds the count of historical observations and the rolling mean and sample standard deviation for each KPI. A minimum of 14 observed days is required; otherwise the corresponding baseline statistics are missing (NaN). Missing dates are not filled with zeros. Apply the function to the overall series or separately to each region.
 
-In the synthetic demo, West recorded 3 orders on 2026-02-10 versus a prior mean of 23.04, and North recorded 80 orders on 2026-02-25 versus a prior mean of 22.61. This is baseline evidence only, not a classification. The simple rolling history does not yet adjust for weekday seasonality or remove prior anomalous observations; detection will follow in Day 7.
+In the synthetic demo, West recorded 3 orders on 2026-02-10 versus a prior mean of 23.04, and North recorded 80 orders on 2026-02-25 versus a prior mean of 22.61. This is baseline evidence only, not a classification. The simple rolling history does not yet adjust for weekday seasonality or remove prior anomalous observations; the detector uses this same historical baseline.
+
+### Screen for anomalies
+
+```python
+from kpi_watcher.detection import detect_anomalies
+results = detect_anomalies(west)
+print(results[results.is_anomaly])
+```
+
+Each date and KPI has evidence, a z-score where defined, and a status. Absolute z-scores of at least 3 are flagged. Constant history flags any change without dividing by zero. Insufficient history is not classified as normal. These are statistical screening signals, not proven business causes. Severity and threshold configuration are deferred to Day 8.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 

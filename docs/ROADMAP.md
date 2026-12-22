@@ -34,6 +34,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 6 (2026-12-21; requested manually): Added trailing calendar-window KPI baselines, excluding the evaluation date and all future values. Defaults: 28 calendar days, at least 14 observed days, sample standard deviation. All 26 repository tests passed (seven new baseline tests, including integration with synthetic CSV/SQLite and leakage regression). West's injected 3-order day had a prior mean of 23.04; North's 80-order day had a prior mean of 22.61. Missing dates are not treated as zero. Weekday seasonality and historical anomaly contamination are not yet adjusted; no anomalies are classified until Day 7.
 
+- Day 7 (2026-12-22): Added statistical screening for all three KPIs with a fixed absolute z-score threshold of 3, explicit spike/drop/normal/insufficient-history statuses, and a constant-history rule. Added five unit tests. Local checkout failed due to DNS resolution; tests were not executed in this run. Zero-variance changes are flagged without a z-score; seasonality and historical outliers remain limitations. Severity and configurable thresholds remain for Day 8.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.
