@@ -36,6 +36,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 7 (2026-12-22): Added statistical screening for all three KPIs with a fixed absolute z-score threshold of 3, explicit spike/drop/normal/insufficient-history statuses, and a constant-history rule. Added five unit tests. Local checkout failed due to DNS resolution; tests were not executed in this run. Zero-variance changes are flagged without a z-score; seasonality and historical outliers remain limitations. Severity and configurable thresholds remain for Day 8.
 
+- Day 8 (2026-12-24): Added validated configurable low/medium/high z-score thresholds and severity labels, with unrated constant-history anomalies and unscored warmup. Four new tests written; local execution not performed in this run. Day 7 tests also remain unverified. Severity is statistical rather than financial. Contribution analysis remains for Day 9.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.

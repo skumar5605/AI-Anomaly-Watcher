@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 7 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. New detector tests are not yet executed. Alerts and UI are not implemented yet.
+Day 8 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. Severity and configurable thresholds are implemented; detector and severity tests remain unexecuted. Alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -88,7 +88,7 @@ results = detect_anomalies(west)
 print(results[results.is_anomaly])
 ```
 
-Each date and KPI has evidence, a z-score where defined, and a status. Absolute z-scores of at least 3 are flagged. Constant history flags any change without dividing by zero. Insufficient history is not classified as normal. These are statistical screening signals, not proven business causes. Severity and threshold configuration are deferred to Day 8.
+Each date and KPI has evidence, a z-score where defined, and a status. Absolute z-scores of at least 3 are flagged. Constant history flags any change without dividing by zero. Insufficient history is not classified as normal. These are statistical screening signals, not proven business causes. Use `detect_anomalies(west, config=SeverityConfig(3, 4, 5))` after importing `SeverityConfig` from `kpi_watcher.config`. Absolute scores at 3, 4 and 5 mark low, medium and high severity by default. Constant-history changes are unrated, and insufficient history is unscored. Severity reflects statistical deviation, not financial impact.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 
