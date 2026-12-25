@@ -38,6 +38,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 8 (2026-12-24): Added validated configurable low/medium/high z-score thresholds and severity labels, with unrated constant-history anomalies and unscored warmup. Four new tests written; local execution not performed in this run. Day 7 tests also remain unverified. Severity is statistical rather than financial. Contribution analysis remains for Day 9.
 
+- Day 9 (2026-12-25): Added read-only regional and category contribution analysis for additive revenue and order KPIs, ranked by absolute delta against shared prior observed dates. Three unit tests written. Local Git checkout failed due to DNS resolution; test execution remains unverified, including Day 7 and 8. Assumes complete coverage on observed dates; average order value attribution is not supported. Explanations remain for Day 10.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.

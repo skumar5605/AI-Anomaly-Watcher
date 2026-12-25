@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 8 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. Severity and configurable thresholds are implemented; detector and severity tests remain unexecuted. Alerts and UI are not implemented yet.
+Day 9 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. Severity and configurable thresholds are implemented; detector and severity tests remain unexecuted. Regional and category contribution analysis is implemented; explanations, alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -89,6 +89,15 @@ print(results[results.is_anomaly])
 ```
 
 Each date and KPI has evidence, a z-score where defined, and a status. Absolute z-scores of at least 3 are flagged. Constant history flags any change without dividing by zero. Insufficient history is not classified as normal. These are statistical screening signals, not proven business causes. Use `detect_anomalies(west, config=SeverityConfig(3, 4, 5))` after importing `SeverityConfig` from `kpi_watcher.config`. Absolute scores at 3, 4 and 5 mark low, medium and high severity by default. Constant-history changes are unrated, and insufficient history is unscored. Severity reflects statistical deviation, not financial impact.
+
+### Analyze segment contributions
+
+```python
+from kpi_watcher.contributions import contributions
+print(contributions('sales.db', '2026-02-10', dimension='region', metric='orders'))
+```
+
+Rank segments by absolute change from their mean over the same prior observed dates (28 calendar days, minimum 14 observations). Revenue and order deltas reconcile separately for each dimension. Missing segments on observed dates count as zero, assuming complete daily coverage; entirely missing dates are excluded. Average order value is nonadditive and is not attributed by this module. Contributions are descriptive, not causal.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 
