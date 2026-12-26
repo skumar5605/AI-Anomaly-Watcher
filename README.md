@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 9 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. Severity and configurable thresholds are implemented; detector and severity tests remain unexecuted. Regional and category contribution analysis is implemented; explanations, alerts and UI are not implemented yet.
+Day 10 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. Severity and configurable thresholds are implemented; detector and severity tests remain unexecuted. Regional and category contribution analysis is implemented; offline explanations are implemented; LLM integration, alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -98,6 +98,16 @@ print(contributions('sales.db', '2026-02-10', dimension='region', metric='orders
 ```
 
 Rank segments by absolute change from their mean over the same prior observed dates (28 calendar days, minimum 14 observations). Revenue and order deltas reconcile separately for each dimension. Missing segments on observed dates count as zero, assuming complete daily coverage; entirely missing dates are excluded. Average order value is nonadditive and is not attributed by this module. Contributions are descriptive, not causal.
+
+### Explain detector evidence offline
+
+```python
+from kpi_watcher.explanations import explain_anomaly
+for _, row in results[results.is_anomaly].iterrows():
+    print(explain_anomaly(row))
+```
+
+The deterministic explanation reports actual value, prior mean, change, history count, z-score and severity. Optional segment evidence must come from the same date, scope and metric; additive totals are checked for reconciliation, but matching totals alone cannot prove provenance. No external service is used. Tests for Days 7–10 remain unexecuted.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 
