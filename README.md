@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 10 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. Severity and configurable thresholds are implemented; detector and severity tests remain unexecuted. Regional and category contribution analysis is implemented; offline explanations are implemented; LLM integration, alerts and UI are not implemented yet.
+Day 11 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. Severity and configurable thresholds are implemented; detector and severity tests remain unexecuted. Regional and category contribution analysis is implemented; offline explanations are implemented; Optional local LLM presentation selection is implemented; alerts and UI are not implemented yet.
 
 ### Generate demo data
 
@@ -108,6 +108,18 @@ for _, row in results[results.is_anomaly].iterrows():
 ```
 
 The deterministic explanation reports actual value, prior mean, change, history count, z-score and severity. Optional segment evidence must come from the same date, scope and metric; additive totals are checked for reconciliation, but matching totals alone cannot prove provenance. No external service is used. Tests for Days 7–10 remain unexecuted.
+
+### Optional local LLM
+
+Offline remains the default. With Ollama running locally and a model already installed, explicitly opt in:
+
+```python
+from kpi_watcher.llm import explain_with_llm, ollama_selector
+result = explain_with_llm(row, selector=ollama_selector("your-local-model"))
+print(result)
+```
+
+Here row is a detector result as above. The model receives the offline evidence and selects only a predefined presentation heading via JSON. Numerical facts and explanations remain deterministic; invalid output, timeout or unavailable service falls back offline. No cloud API or paid service is required. Only use synthetic evidence or data approved for the selected provider. Local model installation and live inference have not been tested.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 

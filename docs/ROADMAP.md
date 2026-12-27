@@ -42,6 +42,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 10 (2026-12-26): Added deterministic offline explanations of detector evidence, including warmup and constant-history handling, optional reconciled additive segment evidence and explicit noncausal wording. Four unit tests written; execution not performed in this run. Segment provenance must be ensured by caller; reconciliation alone is not proof of matching scope. LLM integration remains for Day 11.
 
+- Day 11 (2026-12-27): Added opt-in local Ollama adapter and structured explanation output. Model selects only an allowlisted heading; deterministic evidence remains unchanged. Invalid responses and service failures fall back offline. Five unit tests written, including mocked HTTP; test execution not performed in this run. No live model call made. Days 7–11 tests remain unverified. UI remains for Day 12.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.
