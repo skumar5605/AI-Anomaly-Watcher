@@ -17,12 +17,12 @@ A manager should not need to open a dashboard every morning to discover that rev
 
 ## Technology
 
-Python, Pandas, SQLite, statistical anomaly detection, Streamlit, Plotly, pytest, and an optional LLM API.
+Python, Pandas, SQLite, statistical anomaly detection, Streamlit, Plotly, unittest, and an optional local LLM.
 The project will start with a reproducible synthetic retail dataset; no real customer data is required.
 
 ## Development status
 
-Day 11 of 15: synthetic data, CSV ingestion, SQLite storage, daily KPI aggregation, historical baselines and statistical anomaly screening. Severity and configurable thresholds are implemented; detector and severity tests remain unexecuted. Regional and category contribution analysis is implemented; offline explanations are implemented; Optional local LLM presentation selection is implemented; alerts and UI are not implemented yet.
+Day 12 of 15: the data pipeline, statistical detector, severity thresholds, contribution analysis, offline explanations, optional local LLM presentation, and interactive dashboard are implemented. All 54 repository tests pass, including Streamlit integration tests. Alert generation and the scheduled monitoring runner remain upcoming.
 
 ### Generate demo data
 
@@ -107,7 +107,7 @@ for _, row in results[results.is_anomaly].iterrows():
     print(explain_anomaly(row))
 ```
 
-The deterministic explanation reports actual value, prior mean, change, history count, z-score and severity. Optional segment evidence must come from the same date, scope and metric; additive totals are checked for reconciliation, but matching totals alone cannot prove provenance. No external service is used. Tests for Days 7–10 remain unexecuted.
+The deterministic explanation reports actual value, prior mean, change, history count, z-score and severity. Optional segment evidence must come from the same date, scope and metric; additive totals are checked for reconciliation, but matching totals alone cannot prove provenance. No external service is used.
 
 ### Optional local LLM
 
@@ -120,6 +120,30 @@ print(result)
 ```
 
 Here row is a detector result as above. The model receives the offline evidence and selects only a predefined presentation heading via JSON. Numerical facts and explanations remain deterministic; invalid output, timeout or unavailable service falls back offline. No cloud API or paid service is required. Only use synthetic evidence or data approved for the selected provider. Local model installation and live inference have not been tested.
+
+### Run the interactive dashboard
+
+Install the optional dashboard dependencies and launch the local application from the repository root:
+
+```sh
+python -m pip install -e ".[dashboard]"
+python -m streamlit run app.py
+```
+
+The default view uses seeded synthetic sales. Optionally upload a valid sales CSV (up to 10 MB; the seven required columns are shown in the ingestion section). The application validates the records and computes evidence using a temporary SQLite database. No hosted model or external alert service is called. Run locally with approved data; this milestone does not include authentication, public deployment, or production data safeguards.
+
+- Compare actual KPI values with the trailing prior mean and review spike/drop markers.
+- Filter by region, date range, KPI, and anomaly severity. The severity filter applies to the anomaly review table; the KPI cards count all signals in the selected region and dates.
+- Inspect a selected anomaly and its deterministic offline explanation. Overall revenue and order signals include reconciled regional contributions.
+- Period revenue and order count are totals; period average order value is total revenue divided by total orders, not an average of daily averages. Date filters apply after detection so they do not truncate the historical baseline.
+
+Missing dates are not filled with zero. Statistical screening is not causal analysis and the simple rolling baseline does not account for weekday seasonality. The dashboard is a local monitoring interface, not yet a running alert service.
+
+Run the full test suite (including dashboard integration tests when the optional dependencies are installed):
+
+```sh
+python -m unittest discover -s tests -v
+```
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 

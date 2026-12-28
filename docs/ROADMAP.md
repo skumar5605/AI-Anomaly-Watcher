@@ -44,6 +44,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 11 (2026-12-27): Added opt-in local Ollama adapter and structured explanation output. Model selects only an allowlisted heading; deterministic evidence remains unchanged. Invalid responses and service failures fall back offline. Five unit tests written, including mocked HTTP; test execution not performed in this run. No live model call made. Days 7–11 tests remain unverified. UI remains for Day 12.
 
+- Day 12 (2026-12-28): Added a local Streamlit/Plotly dashboard with seeded demo or validated CSV input, overall and regional KPIs, date and metric filters, actual-versus-prior-mean trend charts, anomaly markers, severity-filtered review and deterministic explanations. Date filtering happens after full-history detection. Overall additive signals include reconciled regional contributions; AOV and regional signals show detector evidence only. Executed all 54 repository tests successfully (including 47 existing, five dashboard data tests and two Streamlit AppTest integration cases); the previously unverified Days 7–11 tests now pass. Tested with Streamlit 1.69.0 and Plotly 6.9.0; no browser visual inspection or production deployment performed. Local uploads are limited to 10 MB; charts connect observed dates and no missing day is imputed. Alerts remain for Day 13.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.
