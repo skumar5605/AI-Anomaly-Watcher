@@ -48,6 +48,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 13 (2026-12-30; manually requested after the Dec 29 target): Added deterministic alert messages from detector evidence, medium/high and optional unrated severity filtering, stable dataset/scope/date/metric identities, read-only dry-run preview and an explicitly enabled transactional SQLite outbox. Ten new tests passed, including demo spike/drop evidence, stable identity, null z-score for constant history, replay, concurrent recording and rollback. Full suite ran 64 tests: 62 passed, two optional UI tests skipped because the dashboard packages could not be downloaded in this environment (both passed at Day 12). Seeded data produced five eligible alerts across all scopes; a repeat recording added zero and suppressed five duplicates. No external notifications are sent; the first recorded payload persists across corrections, and preview does not reserve IDs. End-to-end scheduled execution remains for Day 14.
 
+- Day 14 (2026-12-30): Added a complete snapshot monitoring CLI with synthetic demo or validated CSV, overall/regional scanning, JSON output, optional alert-date filtering after full-history scoring, and explicit local recording with persistent deduplication. Added five integration tests and a local cron example. Git CLI checkout failed due to DNS resolution; tests were not executed in this run. Scheduling is documented, not installed; input must contain full history, and external delivery is not supported. Final QA remains for Day 15.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.

@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 13 of 15: the data pipeline, statistical detector, severity thresholds, contribution analysis, offline explanations, optional local LLM presentation, interactive dashboard, and dry-run-first alert outbox are implemented. In the Day 13 environment, 62 tests passed and two optional UI tests were skipped because dashboard dependencies were unavailable (both passed on Day 12). The end-to-end scheduled monitoring runner remains upcoming.
+Day 14 of 15: the data pipeline, detector, explanations, dashboard, local alert outbox and end-to-end monitoring CLI are implemented. Day 14 integration tests are written but not executed in this environment; final QA remains for Day 15.
 
 ### Generate demo data
 
@@ -172,7 +172,25 @@ Medium/high severity anomalies and unrated constant-history changes qualify by d
 
 The persistent alert identity combines dataset ID, region (or overall scope), date and metric. A repeated signal does not create another entry even if the evidence, severity or direction has changed. The first recorded JSON payload is retained; corrections and escalation policies are not implemented. Overall and regional signals are separate identities. Pass the correct region for the evidence. The SQLite primary-key constraint and transactional insert prevent duplicate and partial batches; preview is read-only and does not reserve IDs. Use a writable local path for explicit recording.
 
-The default synthetic dataset produces five eligible alerts across all scopes at the default policy. Recording them twice creates five records on the first pass and none on the second. No email, SMS, webhook or other external notification is delivered; the outbox is local only, and the next milestone will connect the pipeline into a monitoring runner. Do not commit real customer data or the local outbox database.
+The default synthetic dataset produces five eligible alerts across all scopes at the default policy. Recording them twice creates five records on the first pass and none on the second. No email, SMS, webhook or other external notification is delivered; the outbox is local only, and the monitoring runner below connects the pipeline. Do not commit real customer data or the local outbox database.
+
+### Run scheduled monitoring locally
+
+```sh
+python -m kpi_watcher.runner --demo
+python -m kpi_watcher.runner --demo --record --outbox alerts.db
+python -m kpi_watcher.runner --csv data/raw/sales.csv --dataset-id retail-source --since 2026-02-01
+```
+
+The runner reads a complete historical CSV snapshot, validates it, builds overall and regional KPI evidence in temporary SQLite storage, and generates JSON alert output. Preview is the default; only --record persists alerts. Reuse the dataset ID and outbox across runs. The --since option filters alerts after scoring, preserving historical baselines. No external delivery occurs. The CSV must contain complete history, not only today's orders.
+
+Example local cron entry (replace paths with your own; cron uses the host timezone):
+
+```cron
+0 8 * * * cd /path/to/AI-Anomaly-Watcher && .venv/bin/python -m kpi_watcher.runner --csv data/raw/sales.csv --dataset-id retail-source --record --outbox alerts.db >> monitor.log 2>&1
+```
+
+Create the virtual environment and install the package first. Keep the CSV, outbox and logs private; JSON output contains KPI evidence. This is a scheduling example, not an installed or verified cron job. Use a dedicated source namespace and atomically replace the input snapshot before each run. No external alerts are sent.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 
