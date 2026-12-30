@@ -22,7 +22,7 @@ The project will start with a reproducible synthetic retail dataset; no real cus
 
 ## Development status
 
-Day 12 of 15: the data pipeline, statistical detector, severity thresholds, contribution analysis, offline explanations, optional local LLM presentation, and interactive dashboard are implemented. All 54 repository tests pass, including Streamlit integration tests. Alert generation and the scheduled monitoring runner remain upcoming.
+Day 13 of 15: the data pipeline, statistical detector, severity thresholds, contribution analysis, offline explanations, optional local LLM presentation, interactive dashboard, and dry-run-first alert outbox are implemented. In the Day 13 environment, 62 tests passed and two optional UI tests were skipped because dashboard dependencies were unavailable (both passed on Day 12). The end-to-end scheduled monitoring runner remains upcoming.
 
 ### Generate demo data
 
@@ -144,6 +144,35 @@ Run the full test suite (including dashboard integration tests when the optional
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+### Preview and record deduplicated alerts
+
+Generate actionable local alerts from any already-computed detector result. Reuse the same dataset ID for every run against the same source; use a different ID for unrelated sources or demo data.
+
+```python
+from kpi_watcher.alerts import generate_alerts, publish_alerts
+from kpi_watcher.dashboard import build_dashboard
+
+evidence = build_dashboard()  # Seeded fictional data
+alerts = generate_alerts(evidence["North"], dataset_id="retail-demo",
+                         region="North")
+
+# Default: preview only; does not create or modify a database.
+preview = publish_alerts("alerts.db", alerts)
+for alert in preview.new_alerts:
+    print(alert.subject)
+    print(alert.message)
+
+# Explicit opt-in: record new alerts in the local SQLite outbox.
+recorded = publish_alerts("alerts.db", alerts, dry_run=False)
+print(len(recorded.new_alerts), len(recorded.duplicate_ids))
+```
+
+Medium/high severity anomalies and unrated constant-history changes qualify by default. Set `min_severity="low"` to include low-severity anomalies, or `include_unrated=False` to omit unrated signals. Normal and insufficient-history observations do not generate alerts. Each alert includes the detection date, scope, metric, actual value, prior mean, change, severity, optional z-score, and an offline interpretation.
+
+The persistent alert identity combines dataset ID, region (or overall scope), date and metric. A repeated signal does not create another entry even if the evidence, severity or direction has changed. The first recorded JSON payload is retained; corrections and escalation policies are not implemented. Overall and regional signals are separate identities. Pass the correct region for the evidence. The SQLite primary-key constraint and transactional insert prevent duplicate and partial batches; preview is read-only and does not reserve IDs. Use a writable local path for explicit recording.
+
+The default synthetic dataset produces five eligible alerts across all scopes at the default policy. Recording them twice creates five records on the first pass and none on the second. No email, SMS, webhook or other external notification is delivered; the outbox is local only, and the next milestone will connect the pipeline into a monitoring runner. Do not commit real customer data or the local outbox database.
 
 See [the development plan](docs/ROADMAP.md) for upcoming milestones.
 
