@@ -54,3 +54,27 @@ class RunnerTests(unittest.TestCase):
     def test_csv_requires_namespace(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             main(["--csv", str(self.csv)])
+
+
+    def test_cli_invalid_input_has_clear_error_and_no_outbox(self):
+        self.csv.write_text("bad,header\n1,2\n")
+        stderr, stdout = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(stdout):
+            with self.assertRaises(SystemExit) as failure:
+                main(["--csv", str(self.csv), "--dataset-id", "test",
+                      "--record", "--outbox", str(self.outbox)])
+        self.assertEqual(failure.exception.code, 2)
+        self.assertIn("Monitoring failed:", stderr.getvalue())
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertFalse(self.outbox.exists())
+
+    def test_noncanonical_since_date_rejected(self):
+        with self.assertRaises(ValueError):
+            self.run_snapshot(since="20260225", dry_run=False)
+        self.assertFalse(self.outbox.exists())
+
+    def test_same_path_rejected_without_overwriting_source(self):
+        before = self.csv.read_bytes()
+        with self.assertRaises(ValueError):
+            run_monitor(self.csv, self.csv, dataset_id="test", dry_run=False)
+        self.assertEqual(self.csv.read_bytes(), before)

@@ -11,3 +11,4 @@ __pycache__/
 data/raw/
 output/
 .streamlit/secrets.toml
+*.log

@@ -6,23 +6,80 @@ A portfolio project for data analysts: monitor business metrics, detect unusual 
 
 A manager should not need to open a dashboard every morning to discover that revenue, order counts, or average order value have changed unexpectedly. This watcher will turn sales data into an actionable exception report.
 
-## Planned workflow
+## How it works
 
 1. Ingest daily retail sales data.
 2. Validate the data and calculate daily KPIs.
 3. Compare each metric with a historical baseline and identify anomalies.
 4. Identify contributing regions and product categories.
 5. Produce evidence-grounded explanations, with an optional language model.
-6. Display results and send deduplicated alerts.
+6. Display results and preview or record deduplicated alerts in a local SQLite outbox.
 
 ## Technology
 
 Python, Pandas, SQLite, statistical anomaly detection, Streamlit, Plotly, unittest, and an optional local LLM.
-The project will start with a reproducible synthetic retail dataset; no real customer data is required.
+The project uses a reproducible synthetic retail dataset; no real customer data is required.
 
 ## Development status
 
-Day 14 of 15: the data pipeline, detector, explanations, dashboard, local alert outbox and end-to-end monitoring CLI are implemented. Day 14 integration tests are written but not executed in this environment; final QA remains for Day 15.
+**v0.1.0 — all 15 development milestones complete.** 72 automated tests pass, including two Streamlit interface tests and the final command-line integration checks. This is a local portfolio prototype, not a deployed or production notification service.
+
+## Quick start
+
+Use Python 3.11 or later. From a terminal:
+
+```sh
+git clone https://github.com/skumar5605/AI-Anomaly-Watcher.git
+cd AI-Anomaly-Watcher
+python -m venv .venv
+```
+
+Activate the environment: on macOS/Linux, `source .venv/bin/activate`; on Windows PowerShell, `.venv\Scripts\Activate.ps1`.
+
+```sh
+python -m pip install -e ".[dashboard]"
+python -m kpi_watcher.runner --demo
+python -m streamlit run app.py
+```
+
+The first command installs the app, the second prints a JSON exception report using fictional data (no recording), and the third opens the local dashboard. The installed console command `kpi-watcher --demo` is equivalent to the runner module. Follow the local URL shown by Streamlit.
+
+See the [reproducible demo walkthrough](docs/DEMO.md), [actual synthetic preview JSON](docs/demo-preview.json), and [release notes](CHANGELOG.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Sales CSV / seeded demo] --> B[Schema and quality validation]
+    B --> C[SQLite orders]
+    C --> D[SQL daily KPI aggregation]
+    D --> E[Prior-only rolling baseline]
+    E --> F[Anomaly and severity screening]
+    C --> G[Segment contributions]
+    F --> H[Offline explanation]
+    G --> H
+    H --> I[Streamlit dashboard]
+    F --> J[Local alert preview / outbox]
+    H -. optional heading selection .-> K[Local Ollama adapter]
+```
+
+The optional model is not invoked by the dashboard or CLI; it is a separate opt-in helper and can select a heading only.
+
+### Dataset contract
+
+| Column | Meaning |
+| --- | --- |
+| order_id | Unique nonblank order identifier |
+| date | Calendar date as YYYY-MM-DD |
+| region | Nonblank region label |
+| category | Nonblank product category |
+| quantity | Positive integer units |
+| unit_price | Nonnegative integer INR |
+| revenue | Quantity multiplied by unit price, integer INR |
+
+Each row represents one single-category order. Upload or run only a complete, approved historical snapshot.
+
+
 
 ### Generate demo data
 
@@ -192,8 +249,12 @@ Example local cron entry (replace paths with your own; cron uses the host timezo
 
 Create the virtual environment and install the package first. Keep the CSV, outbox and logs private; JSON output contains KPI evidence. This is a scheduling example, not an installed or verified cron job. Use a dedicated source namespace and atomically replace the input snapshot before each run. No external alerts are sent.
 
-See [the development plan](docs/ROADMAP.md) for upcoming milestones.
+See [the development plan](docs/ROADMAP.md) for the complete 15-day history.
 
-## License and credentials
+## Limitations and credentials
 
-Do not commit API keys, email credentials or personal customer data. Use environment variables for future integrations.
+- Demo data and results are fictional; the injected order changes are not a comprehensive ground-truth label set. No production accuracy claim is made.
+- The statistical baseline does not model seasonality, remove historical outliers, or infer causation. Missing dates are not treated as zero sales.
+- The CLI outputs JSON; the outbox is local and no email/SMS/webhook delivery or hosted dashboard is included. Cron is an example, not a running service.
+- The LLM adapter has mocked tests only; no live local model inference was verified.
+- No authentication or production privacy controls are implemented. Do not commit API keys, credentials, private sales data, logs or outbox files.

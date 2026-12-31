@@ -50,6 +50,8 @@ One tested, meaningful development increment per day. Do not implement future mi
 
 - Day 14 (2026-12-30): Added a complete snapshot monitoring CLI with synthetic demo or validated CSV, overall/regional scanning, JSON output, optional alert-date filtering after full-history scoring, and explicit local recording with persistent deduplication. Added five integration tests and a local cron example. Git CLI checkout failed due to DNS resolution; tests were not executed in this run. Scheduling is documented, not installed; input must contain full history, and external delivery is not supported. Final QA remains for Day 15.
 
+- Day 15 (2026-12-31): Finalized v0.1.0 with strict CLI date format, friendly error exits, installed command entry point, log ignore rule, quick-start and architecture documentation, release notes, a repeatable demo walkthrough and captured JSON preview. Added three CLI regression tests. All 72 tests passed (including Day 14's five previously unverified tests, two Streamlit AppTest tests, and the three new tests). Verified five eligible synthetic alerts, five first-time local records and five suppressed on replay, with no preview database created. Live Ollama, external notification delivery, public deployment and installed scheduling remain outside this local prototype.
+
 ## Daily acceptance rules
 
 - Complete only the next unfinished milestone.

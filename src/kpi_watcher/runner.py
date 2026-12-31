@@ -1,6 +1,9 @@
 """Run a complete CSV snapshot through the local monitoring pipeline."""
 import argparse
+import csv
+from datetime import date
 import json
+import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,9 +15,11 @@ from .synthetic import write_dataset
 def run_monitor(csv_path, outbox, *, dataset_id, dry_run=True,
                 min_severity="medium", include_unrated=True, since=None):
     """Scan all observed dates, or filter alerts after full-history detection."""
-    from datetime import date
     if since is not None:
-        since = date.fromisoformat(since).isoformat()
+        parsed = date.fromisoformat(since)
+        if parsed.isoformat() != since:
+            raise ValueError("--since must use YYYY-MM-DD")
+        since = parsed.isoformat()
     if Path(csv_path).resolve() == Path(outbox).resolve():
         raise ValueError("Input and outbox must be separate files")
     evidence = build_dashboard(Path(csv_path).read_bytes())
@@ -54,12 +59,15 @@ def main(argv=None):
     options = dict(dataset_id=args.dataset_id or "retail-demo",
                    dry_run=not args.record, min_severity=args.min_severity,
                    include_unrated=not args.exclude_unrated, since=args.since)
-    if args.demo:
-        with TemporaryDirectory() as folder:
-            write_dataset(folder)
-            result = run_monitor(Path(folder) / "sales.csv", args.outbox, **options)
-    else:
-        result = run_monitor(args.csv, args.outbox, **options)
+    try:
+        if args.demo:
+            with TemporaryDirectory() as folder:
+                write_dataset(folder)
+                result = run_monitor(Path(folder) / "sales.csv", args.outbox, **options)
+        else:
+            result = run_monitor(args.csv, args.outbox, **options)
+    except (ValueError, OSError, sqlite3.Error, csv.Error) as exc:
+        parser.exit(2, f"Monitoring failed: {exc}\n")
     print(json.dumps(result, ensure_ascii=False, allow_nan=False))
     return 0
 

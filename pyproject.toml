@@ -9,6 +9,9 @@ description = "Business KPI anomaly monitoring agent"
 requires-python = ">=3.11"
 dependencies = ["pandas>=2.2,<3"]
 
+[project.scripts]
+kpi-watcher = "kpi_watcher.runner:main"
+
 [project.optional-dependencies]
 dashboard = ["streamlit>=1.50,<2", "plotly>=5.24,<7"]
 
